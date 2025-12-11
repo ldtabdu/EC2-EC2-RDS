@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>3-Tier Frontend - Tuyển Sinh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #f6f9fc;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            /* blue-600 */
+            --muted: #6b7280;
+            /* gray-500 */
+            --accent: #06b6d4;
+            /* teal-400 */
+            --radius: 12px;
+            --max-width: 920px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(180deg, #f3f7fb 0%, var(--bg-1) 100%);
+            color: #0f172a;
+        }
+
+        .wrap {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        header.app-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+            box-shadow: 0 6px 18px rgba(9, 30, 66, 0.08);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        p.lead {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: 0 6px 20px rgba(12, 20, 35, 0.06);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.16);
+            transition: transform .08s ease, box-shadow .12s ease, opacity .12s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.14);
+        }
+
+        .btn.secondary {
+            background: transparent;
+            color: var(--muted);
+            box-shadow: none;
+            border: 1px solid #e6eef8
+        }
+
+        #result {
+            margin-top: 8px;
+            padding: 18px;
+            background-color: #fbfdff;
+            border-radius: 10px;
+            border: 1px solid #eef3fb;
+            min-height: 72px;
+            text-align: left;
+        }
+
+        .meta {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 8px
+        }
+
+        /* loader */
+        .loader {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 4px solid rgba(0, 0, 0, 0.06);
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin-right: 12px
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .loading-row {
+            display: flex;
+            align-items: center
+        }
+
+        /* students table */
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px
+        }
+
+        .students-table thead th {
+            text-align: left;
+            font-size: 13px;
+            color: var(--muted);
+            padding: 10px 12px;
+            border-bottom: 1px solid #eef3fb
+        }
+
+        .students-table tbody tr {
+            transition: background .12s ease
+        }
+
+        .students-table tbody tr:hover {
+            background: #f8fbff
+        }
+
+        .students-table td {
+            padding: 12px;
+            border-bottom: 1px dashed #f1f7ff
+        }
+
+        .empty-state {
+            color: var(--muted);
+            font-style: italic
+        }
+
+        .error {
+            color: #b91c1c;
+            background: #fff5f5;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #fee2e2
+        }
+
+        @media (max-width:640px) {
+            body {
+                padding: 20px
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch
+            }
+
+            .logo {
+                width: 48px;
+                height: 48px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Ứng Dụng Tuyển Sinh 3-Tier (FE)</h2>
+        <p>Web Server: Nginx</p>
+        <button onclick="getStudents()">Lấy Danh Sách Sinh Viên (Gọi API)</button>
+        <div id="result">Kết quả từ Backend/DB sẽ hiển thị ở đây.</div>
+    </div>
+
+    <script>
+        async function getStudents() {
+            const resultEl = document.getElementById('result');
+            resultEl.innerHTML = `<div class="loading-row"><div class="loader"></div><div><strong>Đang gọi API Backend...</strong><div class="meta">Đang kết nối đến backend để lấy dữ liệu sinh viên</div></div></div>`;
+            try {
+                // API này sẽ gọi đến Nginx Proxy, Nginx sẽ chuyển tiếp đến Private IP của Backend
+                const response = await fetch('/api/students');
+                const data = await response.json();
+
+                let output = '<h3>Dữ Liệu Nhận Được:</h3>';
+                if (Array.isArray(data) && data.length > 0) {
+                    output += '<table class="students-table"><thead><tr><th>ID</th><th>Tên</th></tr></thead><tbody>';
+                    data.forEach(student => {
+                        const id = student.id ?? '';
+                        const name = student.name ?? '';
+                        output += `<tr><td>${id}</td><td>${escapeHtml(name)}</td></tr>`;
+                    });
+                    output += '</tbody></table>';
+                } else {
+                    output += '<p class="empty-state">Không tìm thấy dữ liệu sinh viên. (Kiểm tra kết nối BE -> DB)</p>';
+                }
+
+                resultEl.innerHTML = output;
+            } catch (error) {
+                resultEl.innerHTML = `<div class="error"><strong>Lỗi Kết Nối:</strong><div>Kiểm tra cấu hình Nginx Proxy hoặc Backend API: ${escapeHtml(error.message)}</div></div>`;
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        // small utility to avoid injecting raw HTML from data
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return String(unsafe)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+
+</body>
+
+</html>
